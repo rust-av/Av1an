@@ -246,7 +246,7 @@ fn retryable(error: &anyhow::Error) -> bool {
 
 pub(super) fn encode_attempts<'a>(
     task: &Task,
-    options: ParallelEncoderOptions,
+    options: &ParallelEncoderOptions,
     stop: &Stop,
     progress: &'a Progress,
     mut encode: impl FnMut(&std::path::Path, &AttemptProgress<'_>) -> Result<EncoderResult>,
@@ -488,7 +488,7 @@ impl ParallelEncoder {
                 tasks,
                 &cancelled,
                 stream,
-                options,
+                &options,
                 &progress,
             );
             #[cfg(all(test, target_os = "linux"))]
@@ -557,7 +557,7 @@ impl ParallelEncoder {
                                  }
                                  Some(file)
                              } else { None };
-                              let mut attempt = encode_attempts(task, options.clone(), stop, progress, |path, attempt_progress| {
+                              let mut attempt = encode_attempts(task, &options, stop, progress, |path, attempt_progress| {
                                   let consume = |frames| consume_frames(task, frames, path, clip_info, attempt_progress,
                                       stop, STREAM_WINDOW);
                                  spool.as_mut().map_or_else(
