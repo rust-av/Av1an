@@ -197,7 +197,7 @@ fn actual_rate_child() {
                 [task(empty)].into(),
                 tx.clone(),
                 Cancellation::default(),
-                options,
+                options.clone(),
             )
             .expect_err("reject before worker");
             assert!(format!("{error:#}").contains("bitrate"), "{error:#}");
@@ -262,7 +262,7 @@ fn actual_rate_child() {
                 Default::default(),
                 tx.clone(),
                 Cancellation::default(),
-                options
+                options.clone()
             )
             .expect("empty no-op")
             .is_empty()
@@ -288,7 +288,7 @@ fn actual_rate_child() {
                 [task(false)].into(),
                 tx.clone(),
                 cancelled.clone(),
-                options
+                options.clone()
             )
             .expect("cancelled no-op")[0]
                 .is_none()
