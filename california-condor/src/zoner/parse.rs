@@ -134,21 +134,31 @@ fn from_json_lines(contents: &str, path: &Path) -> Result<Vec<Zone>> {
 
 fn from_text(contents: &str, path: &Path) -> Result<Vec<Zone>> {
     let mut zones = Vec::new();
+    let mut errors = Vec::new();
     for (index, line) in contents.lines().enumerate() {
         let line = line.trim();
         if line.is_empty() || line.starts_with('#') {
             continue;
         }
-        zones.push(parse_zone(line).with_context(|| {
+        let zone = parse_zone(line).with_context(|| {
             format!(
                 "failed to read zone from {} line {}",
                 path.display(),
                 index + 1
             )
-        })?);
+        });
+        match zone {
+            Ok(zone) => zones.push(zone),
+            Err(error) => errors.push(error),
+        }
     }
 
-    Ok(zones)
+    if errors.len() > 1 {
+        let errors: Vec<_> = errors.iter().map(|error| format!("{error:#}")).collect();
+        bail!("{}", errors.join("\n"));
+    }
+
+    errors.pop().map_or(Ok(zones), Err)
 }
 
 /// Parses one zone string.
