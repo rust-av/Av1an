@@ -56,6 +56,32 @@ fn invalid_text_zone_file_reports_filename_and_line_number() {
         error.to_string().contains("zones.txt line 2"),
         "error names the line: {error}"
     );
+    assert_eq!(
+        error.chain().skip(1).map(ToString::to_string).collect::<Vec<_>>(),
+        ["\"nope\" is not an encoder in zone \"0 100 nope\""],
+        "a single error keeps its cause chain"
+    );
+}
+
+#[test]
+fn invalid_text_zone_file_reports_every_invalid_line_in_order() {
+    let directory = tempfile::tempdir().expect("a temp directory");
+    let path = directory.path().join("zones.txt");
+    write(
+        &path,
+        "0 100 nope\n# a comment\n\n100 200 --bogus\n200 300 x265\n300\n",
+    );
+    let error = load_zones(&path).expect_err("three lines are invalid");
+    let prefix = format!("failed to read zone from {} line", path.display());
+    assert_eq!(
+        error.to_string(),
+        [
+            format!("{prefix} 1: \"nope\" is not an encoder in zone \"0 100 nope\""),
+            format!("{prefix} 4: unknown flag \"--bogus\" in zone \"100 200 --bogus\""),
+            format!("{prefix} 6: expected an end frame in zone \"300\""),
+        ]
+        .join("\n")
+    );
 }
 
 #[test]
