@@ -6,6 +6,7 @@
 use std::path::Path;
 
 use andean_condor::core::Condor;
+use andean_condor::core::sequence::{Sequence, scene_concatenator::SceneConcatenator};
 use andean_condor::utils::cancellation::Cancellation;
 use anyhow::{Context, Result};
 use clap::{CommandFactory, FromArgMatches};
@@ -774,6 +775,8 @@ fn run_condor_reported(
     let cancellation_token = cancellation;
     let mut condor =
         instantiate_encoding_condor(configuration, save_file, &cancellation_token.token)?;
+    // Fail before scene detection and encoding if the scenes cannot be joined afterwards.
+    SceneConcatenator::default().validate(&mut condor)?;
 
     if !skip_scd {
         run_scene_detector_tui(&mut condor, cancellation_token.clone())?;
