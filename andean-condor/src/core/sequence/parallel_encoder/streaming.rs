@@ -51,7 +51,7 @@ impl ParallelEncoder {
         tasks: VecDeque<Task>,
         cancelled: &Cancellation,
         stream: &mut ResultStream<'_, impl FnMut(Vec<PublishedResult>) -> Result<()>>,
-        options: ParallelEncoderOptions,
+        options: &ParallelEncoderOptions,
         progress: &Progress,
     ) -> Result<Vec<Option<ParallelEncoderResult>>> {
         if workers == 0 {
